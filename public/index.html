@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Chat App</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: #f0f2f5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .auth-container {
+      width: 350px;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      padding: 20px;
+      text-align: center;
+    }
+
+    .auth-container h2 {
+      margin-bottom: 10px;
+    }
+
+    .auth-container input {
+      width: calc(100% - 20px);
+      padding: 10px;
+      margin: 8px 0;
+      border-radius: 20px;
+      border: 1px solid #ccc;
+      outline: none;
+      font-size: 1rem;
+    }
+
+    .auth-container button {
+      width: calc(50% - 10px);
+      padding: 10px;
+      margin: 10px 5px;
+      border-radius: 20px;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.3s;
+      background: #4a76a8;
+      color: white;
+    }
+
+    .auth-container button:hover {
+      background: #37557d;
+    }
+
+    .separator {
+      margin: 15px 0;
+      font-weight: bold;
+      color: #555;
+    }
+
+    #chat {
+      display: none;
+      width: 400px;
+      max-width: 100%;
+    }
+
+    .chat-container {
+      width: 100%;
+      height: 650px;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .chat-header {
+      background: #4a76a8;
+      color: #fff;
+      padding: 15px;
+      text-align: center;
+      font-size: 1.2rem;
+      font-weight: bold;
+    }
+
+    .switch-mode {
+      text-align: center;
+      margin: 10px 0;
+    }
+
+    .switch-mode button {
+      padding: 6px 12px;
+      border-radius: 15px;
+      border: none;
+      background: #4a76a8;
+      color: white;
+      cursor: pointer;
+    }
+
+    .switch-mode button img {
+      width: 20px;
+      vertical-align: middle;
+    }
+
+    .room-select {
+      display: flex;
+      border-bottom: 1px solid #ddd;
+      padding: 10px;
+      background: #f1f1f1;
+    }
+
+    #room {
+      flex: 1;
+      padding: 8px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    #joinRoom {
+      margin-left: 10px;
+      padding: 8px 12px;
+      background: #4a76a8;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    #messages {
+      flex: 1;
+      padding: 10px;
+      list-style-type: none;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #messages li {
+      padding: 8px 12px;
+      margin: 5px 0;
+      border-radius: 20px;
+      max-width: 80%;
+      word-wrap: break-word;
+    }
+
+    .message-sent {
+      background-color: #4a76a8;
+      color: white;
+      align-self: flex-end;
+    }
+
+    .message-received {
+      background-color: #e4e6eb;
+      color: #333;
+      align-self: flex-start;
+    }
+
+    #form {
+      display: flex;
+      border-top: 1px solid #ddd;
+      padding: 10px;
+      background: #f9f9f9;
+    }
+
+    #input {
+      flex: 1;
+      padding: 10px 15px;
+      border-radius: 20px;
+      border: 1px solid #ccc;
+      outline: none;
+      font-size: 1rem;
+    }
+
+    #send {
+      padding: 10px 15px;
+      margin-left: 10px;
+      background: #4a76a8;
+      color: white;
+      border: none;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.3s;
+    }
+
+    #send:hover { background: #37557d; }
+
+    /* Incognito / Dark mode */
+    body.incognito {
+      background: #121212;
+      color: #fff;
+    }
+
+    .chat-container.incognito {
+      background: #1e1e1e;
+      border-color: #333;
+    }
+
+    .message-sent.incognito {
+      background-color: #3a76a8;
+      color: #fff;
+    }
+
+    .message-received.incognito {
+      background-color: #2c2c2c;
+      color: #ddd;
+    }
+
+    #form.incognito input {
+      background-color: #2c2c2c;
+      color: #fff;
+      border: 1px solid #555;
+    }
+
+    #form.incognito button {
+      background-color: #3a76a8;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <!-- Authentication -->
+  <div class="auth-container" id="auth">
+    <h2>Login</h2>
+    <input type="text" id="login-username" placeholder="Username" />
+    <input type="password" id="login-password" placeholder="Password" />
+    <button id="login-btn">Login</button>
+
+    <h2>Signup</h2>
+    <input type="text" id="signup-username" placeholder="Username" />
+    <input type="password" id="signup-password" placeholder="Password" />
+    <button id="signup-btn">Signup</button>
+
+    <div class="separator">Or</div>
+
+    <button id="incognito-btn" style="width:80%; margin-top:10px;">
+      <img src="incognito.png" alt="Incognito" style="width:20px; vertical-align:middle;"> Chat Incognito
+    </button>
+  </div>
+
+  <!-- Chat UI -->
+  <div id="chat">
+    <div class="chat-container">
+      <div class="chat-header">My Chat App</div>
+
+      <!-- Switch mode button -->
+      <div class="switch-mode">
+        <button id="switchMode">
+          <img src="incognito.png" alt="Incognito">
+        </button>
+      </div>
+
+      <div class="room-select">
+        <input id="room" placeholder="Enter room name" />
+        <button id="joinRoom">Join</button>
+      </div>
+      <ul id="messages"></ul>
+      <form id="form">
+        <input id="input" autocomplete="off" placeholder="Type a message..." />
+        <button id="send">Send</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const authDiv = document.getElementById("auth");
+    const chatDiv = document.getElementById("chat");
+    let token = "";
+    let username = "";
+
+    // Signup
+    document.getElementById("signup-btn").addEventListener("click", async () => {
+      const uname = document.getElementById("signup-username").value;
+      const pwd = document.getElementById("signup-password").value;
+      const res = await fetch("/signup", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({username: uname, password: pwd})
+      });
+      alert((await res.json()).message);
+    });
+
+    // Login
+    document.getElementById("login-btn").addEventListener("click", async () => {
+      const uname = document.getElementById("login-username").value;
+      const pwd = document.getElementById("login-password").value;
+      const res = await fetch("/login", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({username: uname, password: pwd})
+      });
+      const data = await res.json();
+      if(data.token){
+        token = data.token;
+        username = uname;
+        authDiv.style.display = "none";
+        chatDiv.style.display = "block";
+        initChat();
+      } else alert(data.message);
+    });
+
+    // Incognito button
+    document.getElementById("incognito-btn").addEventListener("click", ()=>{
+      username = "Anonymous"+Math.floor(Math.random()*10000);
+      authDiv.style.display = "none";
+      chatDiv.style.display = "block";
+      initIncognitoChat();
+      document.body.classList.add("incognito");
+      document.querySelector(".chat-container").classList.add("incognito");
+      document.getElementById("form").classList.add("incognito");
+    });
+
+    // Switch Mode button inside chat
+    const switchBtn = document.getElementById("switchMode");
+    switchBtn.addEventListener("click", ()=>{
+      if(username.startsWith("Anonymous")){
+        // Currently anonymous, switch to login
+        chatDiv.style.display = "none";
+        authDiv.style.display = "block";
+        username = "";
+        document.body.classList.remove("incognito");
+        document.querySelector(".chat-container").classList.remove("incognito");
+        document.getElementById("form").classList.remove("incognito");
+      } else {
+        // Currently logged-in, switch to anonymous
+        username = "Anonymous"+Math.floor(Math.random()*10000);
+        initIncognitoChat();
+        document.body.classList.add("incognito");
+        document.querySelector(".chat-container").classList.add("incognito");
+        document.getElementById("form").classList.add("incognito");
+      }
+    });
+
+    function initChat(){
+      const socket = io({auth:{token}});
+      setupChat(socket);
+    }
+
+    function initIncognitoChat(){
+      const socket = io({auth:{user: username}});
+      setupChat(socket);
+    }
+
+    function setupChat(socket){
+      const messages = document.getElementById("messages");
+      const roomInput = document.getElementById("room");
+      const joinBtn = document.getElementById("joinRoom");
+      const form = document.getElementById("form");
+      const input = document.getElementById("input");
+      let currentRoom = "general";
+
+      function addMessage(user,msg){
+        const item = document.createElement("li");
+        item.textContent = `${user}: ${msg}`;
+        const cls = user===username?"message-sent":"message-received";
+        item.classList.add(cls);
+        if(document.body.classList.contains("incognito")) item.classList.add("incognito");
+        messages.appendChild(item);
+        messages.scrollTop = messages.scrollHeight;
+      }
+
+      joinBtn.addEventListener("click", ()=>{
+        currentRoom = roomInput.value||"general";
+        messages.innerHTML="";
+        socket.emit("join room",{room:currentRoom,user:username});
+
+        fetch(`/messages/${currentRoom}`)
+          .then(res=>res.json())
+          .then(data=>data.forEach(m=>addMessage(m.user,m.message)));
+      });
+
+      form.addEventListener("submit", e=>{
+        e.preventDefault();
+        if(input.value){
+          socket.emit("chat message",{room:currentRoom,msg:input.value,user:username});
+          input.value="";
+        }
+      });
+
+      socket.on("chat message", data=>addMessage(data.user,data.msg));
+      socket.on("connect_error", err=>{
+        alert(err.message);
+        authDiv.style.display="block";
+        chatDiv.style.display="none";
+      });
+    }
+  </script>
+</body>
+</html>
